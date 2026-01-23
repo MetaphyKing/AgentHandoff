@@ -1,0 +1,27 @@
+# AgentHandoff Requirements
+# ==========================
+# 
+# This tool uses ONLY Python standard library modules.
+# NO external dependencies required!
+#
+# Python 3.7+ required
+#
+# Standard library modules used:
+# - argparse
+# - hashlib
+# - json
+# - os
+# - platform
+# - re
+# - shutil
+# - sqlite3
+# - subprocess
+# - sys
+# - datetime
+# - pathlib
+# - typing
+# - unittest (for tests)
+# - tempfile (for tests)
+# - random
+#
+# That's it! Zero pip installs needed.

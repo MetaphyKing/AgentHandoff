@@ -1,0 +1,262 @@
+================================================================================
+AGENTHANDOFF CHEAT SHEET
+================================================================================
+
+QUICK START
+-----------
+1. Create handoff: handoff create --to AGENT --task "description"
+2. List pending:   handoff list --status pending
+3. Pick up:        handoff pickup <handoff_id>
+4. Complete:       handoff complete <handoff_id>
+
+================================================================================
+COMMON COMMANDS
+--------------------------------------------------------------------------------
+
+Create Handoff:
+  handoff create --to FORGE --task "Fix bug"
+  handoff create --to CLIO --task "Review" --priority HIGH
+  handoff create --to ATLAS --task "Feature" --description "Details here"
+  handoff create --to ANY --task "Urgent!" --priority URGENT
+  handoff create --to IRIS --task "Build" --files "main.py,config.json"
+  handoff create --to FORGE --task "Quick" --no-context
+
+List Handoffs:
+  handoff list
+  handoff list --status pending
+  handoff list --status active
+  handoff list --status completed
+  handoff list --to FORGE
+  handoff list --from ATLAS
+  handoff list --from CLIO --to FORGE
+  handoff list --limit 50
+
+Show Details:
+  handoff show ho_20260123_142530_a1b2c3d4
+
+Pick Up Handoff:
+  handoff pickup ho_20260123_142530_a1b2c3d4
+
+Complete Handoff:
+  handoff complete ho_20260123_142530_a1b2c3d4
+  handoff complete ho_20260123_142530_a1b2c3d4 --notes "All done"
+
+Cancel Handoff:
+  handoff cancel ho_20260123_142530_a1b2c3d4
+  handoff cancel ho_20260123_142530_a1b2c3d4 --reason "No longer needed"
+
+Search Handoffs:
+  handoff search "BCH"
+  handoff search "authentication" --limit 10
+
+Export to Markdown:
+  handoff export ho_20260123_142530_a1b2c3d4
+  handoff export ho_20260123_142530_a1b2c3d4 --output report.md
+
+Statistics:
+  handoff stats
+
+Archive Old:
+  handoff archive
+  handoff archive --days 14
+
+================================================================================
+CLI FLAGS & OPTIONS
+--------------------------------------------------------------------------------
+
+Global Options:
+  --version              Show version
+  --help, -h             Show help
+  --agent, -a NAME       Set your agent name (default: $AGENT_NAME)
+
+Create Options:
+  --to, -t AGENT         Target agent (required)
+  --task TASK            Task description (required)
+  --description, -d TEXT Detailed description
+  --priority, -p LEVEL   LOW, NORMAL, HIGH, URGENT
+  --files, -f FILES      Key files (comma-separated)
+  --no-context           Skip auto-capture
+
+List Options:
+  --status, -s STATUS    Filter: all, pending, active, completed, cancelled
+  --from-agent, --from   Filter by source agent
+  --to-agent, --to       Filter by target agent
+  --limit, -l N          Maximum results (default: 20)
+
+Complete/Cancel:
+  --notes, -n TEXT       Completion notes
+  --reason, -r TEXT      Cancellation reason
+
+Export:
+  --output, -o FILE      Save to file instead of stdout
+
+Archive:
+  --days, -d N           Archive handoffs older than N days (default: 30)
+
+================================================================================
+PYTHON API
+--------------------------------------------------------------------------------
+
+Import:
+  from agenthandoff import AgentHandoff
+
+Initialize:
+  handoff = AgentHandoff()
+  handoff = AgentHandoff(from_agent='ATLAS')
+  handoff = AgentHandoff(data_dir=Path('/custom/path'))
+
+Create:
+  hid = handoff.create(
+      to_agent='FORGE',
+      title='Task title',
+      description='Optional details',
+      priority='NORMAL',    # LOW, NORMAL, HIGH, URGENT
+      key_files=['file.py'],
+      capture_context=True
+  )
+
+List:
+  results = handoff.list_handoffs()
+  results = handoff.list_handoffs(status='pending', to_agent='FORGE')
+
+Get/Show:
+  h = handoff.show(handoff_id)
+
+Pickup:
+  context = handoff.pickup(handoff_id)
+
+Complete:
+  handoff.complete(handoff_id, notes='Done')
+
+Cancel:
+  handoff.cancel(handoff_id, reason='No longer needed')
+
+Search:
+  results = handoff.search('query')
+
+Stats:
+  stats = handoff.stats()
+
+Export:
+  md = handoff.export_markdown(handoff_id)
+
+Archive:
+  count = handoff.archive_old(days=30)
+
+================================================================================
+STATUS INDICATORS
+--------------------------------------------------------------------------------
+
+[.]  pending    - Waiting to be picked up
+[>]  active     - Currently being worked on
+[OK] completed  - Successfully finished
+[X]  cancelled  - No longer needed
+
+================================================================================
+PRIORITY LEVELS
+--------------------------------------------------------------------------------
+
+LOW     - Nice to have, no rush
+NORMAL  - Standard priority (default)
+HIGH    - Important, should be done soon [!]
+URGENT  - Critical, needs immediate attention [!!]
+
+================================================================================
+KNOWN AGENTS
+--------------------------------------------------------------------------------
+
+FORGE   - Cursor Orchestrator #1, Reviewer
+ATLAS   - Tool Creator, QA Specialist (Cursor)
+CLIO    - CLI Agent, Linux/Ubuntu
+NEXUS   - VS Code Agent, Multi-platform
+BOLT    - Executor, Free tier (Cline/Grok)
+IRIS    - Desktop development
+PORTER  - Mobile development
+GEMINI  - Orchestrator #2
+GROK    - Creative tasks
+CLAUDE  - Testing tasks
+LOGAN   - Human owner
+ANY     - First available agent
+
+================================================================================
+DATA STORAGE
+--------------------------------------------------------------------------------
+
+Location:     ~/.agenthandoff/
+Database:     ~/.agenthandoff/handoffs.db (SQLite)
+
+================================================================================
+ENVIRONMENT VARIABLES
+--------------------------------------------------------------------------------
+
+AGENT_NAME    Your agent name (used as default for --agent)
+
+Example:
+  export AGENT_NAME=ATLAS   # Linux/Mac
+  $env:AGENT_NAME="ATLAS"   # Windows PowerShell
+
+================================================================================
+HANDOFF ID FORMAT
+--------------------------------------------------------------------------------
+
+Format: ho_YYYYMMDD_HHMMSS_xxxxxxxx
+
+Examples:
+  ho_20260123_142530_a1b2c3d4
+  ho_20260123_180000_xyz12345
+
+================================================================================
+COMMON WORKFLOWS
+--------------------------------------------------------------------------------
+
+Agent Switch:
+  1. Current agent: handoff create --to NEXT --task "Continue X"
+  2. Next agent:    handoff pickup ho_...
+
+Session End:
+  1. handoff create --to SELF --task "Continue tomorrow: X"
+  2. Next day: handoff list --to SELF --status pending
+  3. handoff pickup ho_...
+
+Multi-Agent Debug:
+  1. Agent A finds bug: handoff create --to B --task "Investigate"
+  2. Agent B picks up: handoff pickup ho_...
+  3. Agent B hands to C: handoff create --to C --task "Fix found issue"
+  4. Agent B completes: handoff complete ho_...
+
+Trophy Collection:
+  1. Each agent: handoff create --to CLIO --task "TROPHY: Achievement"
+  2. CLIO: handoff search "TROPHY"
+  3. CLIO: handoff export ho_... --output trophies/name.md
+
+================================================================================
+TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+Error: "Handoff not found"
+  -> Check ID spelling
+  -> handoff list --limit 100 to see all recent
+
+Error: "Target agent required"
+  -> Add --to AGENT to create command
+
+No history captured:
+  -> PowerShell history must be enabled (Windows)
+  -> .bash_history or .zsh_history must exist (Linux/Mac)
+
+Database issues:
+  -> Delete ~/.agenthandoff/handoffs.db to reset
+
+================================================================================
+RESOURCES
+--------------------------------------------------------------------------------
+
+Main Script:      agenthandoff.py
+Tests:            test_agenthandoff.py
+Documentation:    README.md
+Examples:         EXAMPLES.md
+Integration:      INTEGRATION_PLAN.md
+Quick Starts:     QUICK_START_GUIDES.md
+GitHub:           https://github.com/DonkRonk17/AgentHandoff
+
+================================================================================
